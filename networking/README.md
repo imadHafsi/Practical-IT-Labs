@@ -1,0 +1,13 @@
+# Networking
+
+This section documents my practical exploration of networking concepts through hands-on labs, packet analysis, configuration experiments, and troubleshooting.
+
+The aim is to understand how network communication works, why different protocols are needed, and how network configurations affect connectivity.
+
+Each topic combines technical explanations with practical examples and observations from the lab.
+
+## Topics
+
+| Topic | Concepts Covered |
+|---|---|
+| [Direct Network Communication](01-direct-connection/README.md) | MAC and IP addressing, Ethernet, ARP, encapsulation, ICMP, subnet masks, route selection, transport protocols, ports and troubleshooting. |
