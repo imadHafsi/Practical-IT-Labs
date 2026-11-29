@@ -11,7 +11,7 @@ I use small, focused lab environments to explore technical concepts, test differ
 ## Areas of Learning
 
 - Networking
-- [Virtualization — VMware and GNS3](virtualization/README.md)
+- Virtualization — VMware and GNS3
 - Windows and Linux
 - Systems Administration
 - IT Support and Troubleshooting
