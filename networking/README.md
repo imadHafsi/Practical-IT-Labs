@@ -11,3 +11,4 @@ Each topic combines technical explanations with practical examples and observati
 | Topic | Concepts Covered |
 |---|---|
 | [Direct Network Communication](01-direct-connection/README.md) | MAC and IP addressing, Ethernet, ARP, encapsulation, ICMP, subnet masks, route selection, transport protocols, ports and troubleshooting. |
+| [Ethernet Switching, STP and RSTP](02-ethernet-switching/README.md) | MAC learning and aging, frame forwarding, multiple switches, STP and RSTP, redundant paths, PortFast, BPDU Guard and troubleshooting. |
