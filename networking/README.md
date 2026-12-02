@@ -13,3 +13,4 @@ Each topic combines technical explanations with practical examples and observati
 | [Direct Network Communication](01-direct-connection/README.md) | MAC and IP addressing, Ethernet, ARP, encapsulation, ICMP, subnet masks, route selection, transport protocols, ports and troubleshooting. |
 | [Ethernet Switching, STP and RSTP](02-ethernet-switching/README.md) | MAC learning and aging, frame forwarding, multiple switches, STP and RSTP, redundant paths, PortFast, BPDU Guard and troubleshooting. |
 | [VLAN & Trunking — Network Segmentation](03-vlan-and-trunking/README.md) | VLAN creation and assignment, access and trunk ports, 802.1Q, native VLAN, PVID inconsistency, allowed VLANs, DTP and troubleshooting. |
+| [IP Routing — Static and Dynamic Routing](04-ip-routing/README.md) | Connected and static routes, proxy ARP, default routing, route selection, RIB and FIB, floating routes, IP SLA, ECMP, TTL, OSPF and routing metrics. |
