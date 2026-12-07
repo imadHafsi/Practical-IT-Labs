@@ -16,3 +16,4 @@ Each topic combines technical explanations with practical examples and observati
 | [IP Routing — Static and Dynamic Routing](04-ip-routing/README.md) | Connected and static routes, proxy ARP, default routing, route selection, RIB and FIB, floating routes, IP SLA, ECMP, TTL, OSPF and routing metrics. |
 | [Inter-VLAN Routing](05-inter-vlan-routing/README.md) | Legacy inter-VLAN routing, Router-on-a-Stick, 802.1Q encapsulation, subinterfaces, Layer 3 switching, SVIs and local IP processing versus forwarding. |
 | [DHCP & DNS](06-dhcp-and-dns/README.md) | DHCP pools, DORA, lease management, address reallocation, DHCP relay, DNS name resolution, Option 6, ICMP Redirect and troubleshooting. |
+| [NAT & PAT](07-nat-and-pat/README.md) | Static NAT, dynamic NAT, address pool exhaustion, PAT overload, ICMP identifiers, TCP and UDP port translation, port collision handling, translation timeouts, port forwarding and troubleshooting. |
