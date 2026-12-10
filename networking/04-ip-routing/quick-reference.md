@@ -2,6 +2,8 @@
 
 [Back to the main lab](README.md) · [Practical walkthrough](practical-walkthrough.md)
 
+For CIDR calculations, FLSM/VLSM and address planning, see the [IPv4 subnetting quick reference](ipv4-subnetting/quick-reference.md).
+
 ## 1. Routing fundamentals
 
 | Concept | Meaning |

@@ -4,6 +4,8 @@
 
 This guide reproduces the core experiments in sequence. Expected results are distinguished from the original observations in the main lab. Use an isolated GNS3 project: deliberate link shutdowns, missing routes and routing loops interrupt connectivity. Commands are for Cisco IOSv and VPCS; console prefixes are not part of commands.
 
+For the separate address-planning topology, see the [IPv4 subnetting practical walkthrough](ipv4-subnetting/practical-walkthrough.md). It covers VLSM, overlap detection and incorrect endpoint masks. Do not apply those addresses to the topology below.
+
 ## 1. Route between directly connected networks
 
 Connect PC1 to R1 Gi0/0 and PC2 to R1 Gi0/1. Configure the PCs:

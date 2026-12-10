@@ -1,4 +1,4 @@
-# IP Routing — Static and Dynamic Routing
+# IPv4 Addressing, Subnetting & IP Routing
 
 ## Introduction
 
@@ -8,8 +8,11 @@ Rather than treating a successful ping as the only result, I compared routing ta
 
 The [practical walkthrough](practical-walkthrough.md) explains how to reproduce the experiments, and the [quick reference](quick-reference.md) summarises the essential commands and concepts.
 
+I also explored [IPv4 subnetting and address planning](ipv4-subnetting/README.md) in a separate topology using FLSM and VLSM calculations, four department subnets, overlapping interface configurations and a workstation subnet mask troubleshooting exercise. This complements the routing experiments below.
+
 ## Contents
 
+- [IPv4 Subnetting & Address Planning](ipv4-subnetting/README.md) — companion exercise
 - [Lab Environment](#1-lab-environment)
 - [Directly Connected Routing](#2-directly-connected-routing)
 - [Remote Networks and Static Routing](#3-remote-networks-and-static-routing)
