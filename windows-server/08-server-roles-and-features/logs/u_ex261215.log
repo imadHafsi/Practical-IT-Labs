@@ -1,0 +1,13 @@
+#Software: Microsoft Internet Information Services 10.0
+#Version: 1.0
+#Date: 2026-12-15 16:49:29
+#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken
+2026-12-15 16:49:29 192.168.100.10 GET / - 80 - 192.168.100.1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/159.0.0.0+Safari/537.36 - 200 0 0 175
+2026-12-15 16:49:29 192.168.100.10 GET /iisstart.png - 80 - 192.168.100.1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/159.0.0.0+Safari/537.36 http://192.168.100.10/ 200 0 0 12
+2026-12-15 16:49:29 192.168.100.10 GET /favicon.ico - 80 - 192.168.100.1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/159.0.0.0+Safari/537.36 http://192.168.100.10/ 404 0 2 67
+2026-12-15 16:56:25 ::1 GET / - 80 - ::1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/143.0.0.0+Safari/537.36+Edg/143.0.0.0 - 200 0 0 72
+2026-12-15 16:56:25 ::1 GET /iisstart.png - 80 - ::1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/143.0.0.0+Safari/537.36+Edg/143.0.0.0 http://localhost/ 200 0 0 247
+2026-12-15 16:56:25 ::1 GET /favicon.ico - 80 - ::1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/143.0.0.0+Safari/537.36+Edg/143.0.0.0 http://localhost/ 404 0 2 97
+2026-12-15 17:02:32 192.168.100.10 GET /مضلا - 80 - 192.168.100.1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/159.0.0.0+Safari/537.36 - 404 0 2 52
+2026-12-15 17:02:37 192.168.100.10 GET /lab - 80 - 192.168.100.1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/159.0.0.0+Safari/537.36 - 404 0 2 44
+2026-12-15 17:02:40 192.168.100.10 GET /lab.html - 80 - 192.168.100.1 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/159.0.0.0+Safari/537.36 - 200 0 0 49
