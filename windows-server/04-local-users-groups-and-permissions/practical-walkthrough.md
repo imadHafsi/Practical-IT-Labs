@@ -169,3 +169,7 @@ In Ahmed's new window, run `whoami` and close the test session after verificatio
 ![Account restored and authentication succeeds](evidence/11-account-restored.webp)
 
 Ahmed was enabled again with the original SID and IT-Support membership intact. The authentication succeeded. Disabling prevents new authentication but may not terminate existing sessions or invalidate existing tokens immediately. No user deletion or domain administration was performed.
+
+## 9. SMB sharing and effective permissions extension
+
+The original eight exercises above remain unchanged. Continue with the [SMB File Sharing and Effective Permissions practical walkthrough](smb-and-share-permissions.md), which extends the existing Ahmed account, IT-Support group and E: folder with five verified local/network access experiments, inheritance, ownership and troubleshooting evidence.

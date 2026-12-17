@@ -98,3 +98,42 @@ Enable-LocalUser -Name 'Ahmed'
 | Disabled account still has an open session | Existing access tokens may persist; handle session termination separately |
 
 Never publish passwords. Resetting passwords and changing access should follow authorisation and identity-verification procedures.
+
+## SMB sharing and effective permissions
+
+| Concept | Meaning |
+|---|---|
+| SMB / TCP 445 | Network file sharing protocol / default direct-hosted port |
+| UNC | Universal Naming Convention, e.g. `\\SERVER1\IT-Support` |
+| LanmanServer | Provides SMB shares |
+| LanmanWorkstation | SMB client connections |
+| Share Read / Change / Full Control | Network share access rights |
+| NTFS Read / Modify / Full Control | File system access rights, local and network |
+| Effective network access | Requested action must be allowed at both layers |
+| WRITE_DAC | Right to change the DACL; not part of ordinary NTFS Modify |
+| Owner | Normally can manage DACL, not automatic data write access |
+| Signing / encryption | Integrity and authenticity / confidentiality and integrity |
+| UserName / Credential | Client context / remote authentication identity |
+
+| Share | NTFS | Typical SMB access for tested group |
+|---|---|---|
+| Read | Modify | Read |
+| Change | Modify | Modify |
+| Change | Read | Read |
+| Full Control | Modify | Modify, not folder ACL management |
+
+Local disk access ignores share permissions. Effective rights also depend on group memberships, ACEs, ownership and privileges. See [the full SMB walkthrough](smb-and-share-permissions.md) for all five verified tests.
+
+| Task | GUI or command |
+|---|---|
+| Share ACL | Folder Properties > Sharing > Advanced Sharing > Permissions |
+| NTFS ACL / inheritance | Folder Properties > Security > Advanced |
+| Inspect services | `services.msc` > Server / Workstation |
+| Inspect inbound rules | `wf.msc` > Inbound Rules > SMB-In |
+| TCP connectivity | `Test-NetConnection 192.168.100.10 -Port 445` |
+| Active client connections | `Get-SmbConnection \| Format-List *` |
+| Disconnect only lab share | `net use \\192.168.100.10\IT-Support /delete` |
+| Recursive ACL inspection | `icacls 'E:\IT-Support' /T` |
+| Identity | `whoami` / `whoami /all` |
+
+If TCP fails, check addressing, services, listener and firewall. If TCP succeeds but authentication fails, verify credentials and session context. If authentication succeeds but file operations fail, inspect both ACLs and the access token. Avoid weakening firewall rules, SMB signing or authentication to bypass a problem. When changing share rights, close existing opens and reconnect to the intended share. Keep administrator access and verify ACLs after failed changes.

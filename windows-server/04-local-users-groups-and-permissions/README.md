@@ -13,6 +13,7 @@ The [practical walkthrough](practical-walkthrough.md) explains how to reproduce 
 - Understand SIDs, RIDs and access tokens.
 - Configure group-based NTFS permissions and test least privilege.
 - Practise password reset, account disabling and re-enabling.
+- Compare SMB share permissions with NTFS permissions through five controlled tests.
 
 ## Lab Environment
 
@@ -33,6 +34,7 @@ The [practical walkthrough](practical-walkthrough.md) explains how to reproduce 
 - [Group-Based NTFS Permissions](#3-group-based-ntfs-permissions)
 - [Password Reset and Account Lifecycle](#4-password-reset-and-account-lifecycle)
 - [Lessons learned](#5-lessons-learned)
+- [SMB File Sharing and Effective Permissions](#6-smb-file-sharing-and-effective-permissions)
 
 ## 1. Local identity and SAM
 
@@ -96,7 +98,7 @@ I launched PowerShell using `runas` as Ahmed and inspected `whoami` and `whoami 
 | Delete test file | Command completed without error; absence not separately checked |
 | Create another local user | System error 5 — Access is denied |
 
-The test file contained a sample message, not a real support ticket. This demonstrates that a user can have delegated file access without local administrator privileges. It does not establish access to every other folder or test SMB share permissions.
+The test file contained a sample message, not a real support ticket. This demonstrates that a user can have delegated file access without local administrator privileges. This original local exercise does not establish access to every other folder; the SMB extension below tests share permissions separately.
 
 ### Practical evidence
 
@@ -141,3 +143,34 @@ A password change normally requires the current password, while an authorised ad
 ## 5. Lessons learned
 
 Group membership can provide access to a folder without granting administrative rights. New sign-ins refresh the access token. Disabling an account prevents new authentication but may not terminate existing sessions. Resetting a password does not create a new identity. The test file was a simulated support resource, not a real incident.
+
+## 6. SMB File Sharing and Effective Permissions
+
+I extended the original NTFS exercise to compare local disk access with SMB access from AERO. I configured group-based share permissions, inspected SMB services and firewall rules, authenticated with SERVER1\Ahmed and verified SMB 3.1.1 (signed, not SMB-encrypted).
+
+[SMB and effective permissions — practical walkthrough](smb-and-share-permissions.md)
+
+| Test | Access | Share | NTFS | Observed result |
+|---|---|---|---|---|
+| 01 | Local | Read (not applied) | Modify | Create, write, read successful |
+| 02 | SMB | Read | Modify | Read successful; create/rename denied |
+| 03 | SMB | Change | Modify | Create, rename, delete successful; data present |
+| 04 | Local and SMB | Change | Read | Local write/create denied; SMB rename/create denied; read successful on both |
+| 05 | SMB | Full Control | Modify | File creation successful; folder permission changes denied |
+
+I verified inheritance on the existing file and distinguished ownership from data access. The final recursive ACL check showed IT-Support Modify and SYSTEM/Administrators Full Control, with inherited permissions on both files. The temporary share and test files were removed and the client connection disconnected.
+
+
+![Smb connection](evidence/smb-and-share-permissions/authentication/02-smb-connection.webp)
+
+![Share read rename denied](evidence/smb-and-share-permissions/permissions/03-share-read-rename-denied.webp)
+
+![Change create rename](evidence/smb-and-share-permissions/permissions/08-change-create-rename.webp)
+
+![Child acl owner](evidence/smb-and-share-permissions/permissions/12-child-acl-owner.webp)
+
+![Local read write denied](evidence/smb-and-share-permissions/permissions/16-local-read-write-denied.png)
+
+![Acl save denied](evidence/smb-and-share-permissions/permissions/20-acl-save-denied.webp)
+
+![Final acl](evidence/smb-and-share-permissions/permissions/22-final-acl.webp)
