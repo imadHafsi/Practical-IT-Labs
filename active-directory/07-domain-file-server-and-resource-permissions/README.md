@@ -65,12 +65,9 @@ I renamed Windows to `FS01` and joined `lab.test` as a member server. I signed i
 
 The sign-in account explained who was using PowerShell. The computer account `LAB\FS01$` allowed the machine to maintain its own trust relationship with the domain. This explained why the secure channel test succeeded during a local sign-in and why I could still manage local accounts. I did not need to install AD DS on FS01.
 
-<details>
-<summary>My local Administrator session on FS01 showed a healthy domain relationship and the original local SID.</summary>
-
 ![My local Administrator session on FS01 showed a healthy domain relationship and the original local SID.](evidence/02-domain-join/01-member-server.png)
 
-</details>
+*My local Administrator session on FS01 showed a healthy domain relationship and the original local SID.*
 
 On DC01 I moved the computer object from the default Computers container into the Servers OU. Its distinguished name became `CN=FS01,OU=Servers,DC=lab,DC=test`. Its AD SID ended in `1114` and shared the domain prefix with John's SID. The primary group remained Domain Computers, the same as CLIENT01. I could now target server policies separately while controlling file access through groups.
 
@@ -80,12 +77,9 @@ I added a second 40 GB virtual disk, initialised it with GPT and created an NTFS
 
 I created `E:\Shares\Finance` and a small file called `Finance-Test.txt`. Before adding the Finance groups, I opened **Security > Advanced**. Six permission entries were already present. The two for `FS01\Users` changed the way I approached the rest of the lab.
 
-<details>
-<summary>The original Finance folder inherited broad access from the root of the data volume.</summary>
-
 ![The original Finance folder inherited broad access from the root of the data volume.](evidence/03-storage-and-folder/02-original-acl.webp)
 
-</details>
+*The original Finance folder inherited broad access from the root of the data volume.*
 
 I first thought the local Users group represented only local accounts. Its membership included `LAB\Domain Users` and `NT AUTHORITY\Authenticated Users`. An ordinary domain employee could therefore benefit from an entry labelled with the server's name. The second Users entry, labelled **Special**, even allowed file and folder creation within its scope.
 
@@ -132,12 +126,9 @@ I kept the same username, workstation, share and test document. The important ch
 
 I replaced John's Finance membership with HR membership and started a fresh session. The filtered group output now showed `GG-HR` and `DL-Finance-Read`. John could still read the document. His attempt to append a line failed.
 
-<details>
-<summary>John could read Finance-Test.txt after the transfer and Windows refused the write.</summary>
-
 ![John could read Finance-Test.txt after the transfer and Windows refused the write.](evidence/08-employee-transfer/01-john-hr-session.webp)
 
-</details>
+*John could read Finance-Test.txt after the transfer and Windows refused the write.*
 
 This was the result I had set out to achieve. I changed the employee's access through Active Directory and left the resource permissions on FS01 in place. The final session demonstrates the effective group change and file behaviour.
 

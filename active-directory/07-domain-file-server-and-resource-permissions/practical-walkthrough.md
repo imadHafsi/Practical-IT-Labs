@@ -10,12 +10,9 @@ I use the GUI paths below to make the setup repeatable. Where a screenshot shows
 
 **On the VMware host.** I needed DC01 running for DNS and the domain join. CLIENT01 could wait until the employee tests. My existing SERVER1 and the reusable WS-Template could stay powered off.
 
-<details>
-<summary>My VMware inventory before I created FS01. DC01 was running and CLIENT01 was suspended.</summary>
-
 ![My VMware inventory before I created FS01. DC01 was running and CLIENT01 was suspended.](evidence/01-server-preparation/01-vmware-library.webp)
 
-</details>
+*My VMware inventory before I created FS01. DC01 was running and CLIENT01 was suspended.*
 
 1. Select the powered-off `WS-Template` prepared with Sysprep and open **Manage > Clone**.
 2. Select the current generalised state as the source. Choose **Create a full clone** and name the new VM `FS01`.
@@ -28,12 +25,9 @@ I use the GUI paths below to make the setup repeatable. Where a screenshot shows
 | System disk | 80 GB NVMe |
 | Network adapter | Custom, VMnet1 |
 
-<details>
-<summary>The new FS01 VM had one system disk. Its adapter was assigned to VMnet1.</summary>
-
 ![The new FS01 VM had one system disk. Its adapter was assigned to VMnet1.](evidence/01-server-preparation/02-full-clone.webp)
 
-</details>
+*The new FS01 VM had one system disk. Its adapter was assigned to VMnet1.*
 
 A full clone makes the virtual disk independent of its parent. I relied on the prior Windows generalisation for the new machine identity. These resource values describe my small lab VM.
 
@@ -52,12 +46,9 @@ Get-LocalUser -Name Administrator |
 
 I used the first two commands to distinguish the Windows name from the VMware display name and identify the current account. The computer system query established domain membership. The last two commands gave me the network starting point and the identity I would compare after joining.
 
-<details>
-<summary>Windows had generated its own name. I found WORKGROUP, PartOfDomain False and Ethernet0 disconnected.</summary>
-
 ![Windows had generated its own name. I found WORKGROUP, PartOfDomain False and Ethernet0 disconnected.](evidence/01-server-preparation/03-initial-identity.png)
 
-</details>
+*Windows had generated its own name. I found WORKGROUP, PartOfDomain False and Ethernet0 disconnected.*
 
 The enabled Administrator account had SID `S-1-5-21-1932877075-3945989706-664607344-500`. The final `500` is the relative identifier (RID) for the built-in Administrator. Two machines can have an Administrator ending in 500 while the preceding machine-specific portions differ.
 
@@ -69,12 +60,9 @@ Assigning the adapter to VMnet1 had selected a virtual network. Windows still re
 2. Confirm **Custom > VMnet1**, select **Connected** and **Connect at power on**, then apply.
 3. Run `Get-NetIPConfiguration` again after Windows has had time to request an address.
 
-<details>
-<summary>Ethernet0 now had the link-local address 169.254.191.48 and no IPv4 gateway.</summary>
-
 ![Ethernet0 now had the link-local address 169.254.191.48 and no IPv4 gateway.](evidence/01-server-preparation/04-apipa.png)
 
-</details>
+*Ethernet0 now had the link-local address 169.254.191.48 and no IPv4 gateway.*
 
 Windows had selected an Automatic Private IP Addressing (APIPA) address in `169.254.0.0/16`. This was consistent with receiving no usable DHCP lease. I needed to reach `192.168.100.11/24` directly, so I configured the server on the lab subnet.
 
@@ -97,12 +85,9 @@ Resolve-DnsName dc01.lab.test -Type A
 nltest /dsgetdc:lab.test
 ```
 
-<details>
-<summary>FS01 used .12 with DNS .11. The A record and domain locator both led to DC01.</summary>
-
 ![FS01 used .12 with DNS .11. The A record and domain locator both led to DC01.](evidence/01-server-preparation/05-dns-and-discovery.webp)
 
-</details>
+*FS01 used .12 with DNS .11. The A record and domain locator both led to DC01.*
 
 The first command displayed the configuration actually in use. The second returned the IPv4 address of a known host, with a TTL of 3600 seconds. The third asked Windows to locate a domain controller using the domain name alone. It returned `\\DC01.lab.test`, `192.168.100.11` and `Default-First-Site-Name` for both sites. The advertised flags included LDAP, KDC, GC and WRITABLE. The interface still displayed **Unidentified network**. I could proceed with the join because discovery had succeeded.
 
@@ -127,12 +112,9 @@ Get-LocalUser -Name Administrator |
 Get-NetConnectionProfile
 ```
 
-<details>
-<summary>The session belonged to fs01\administrator. The member server reported True for the secure channel and DomainAuthenticated for Ethernet0.</summary>
-
 ![The session belonged to fs01\administrator. The member server reported True for the secure channel and DomainAuthenticated for Ethernet0.](evidence/02-domain-join/01-member-server.png)
 
-</details>
+*The session belonged to fs01\administrator. The member server reported True for the secure channel and DomainAuthenticated for Ethernet0.*
 
 | Result | What it established |
 | --- | --- |
@@ -150,12 +132,9 @@ The computer authenticates through `LAB\FS01$` and its machine account secret. T
 1. Run `dsa.msc` to open Active Directory Users and Computers. Expand **lab.test > Computers**.
 2. Open **FS01 > Properties > Member Of**. The primary group should be **Domain Computers** in this default join.
 
-<details>
-<summary>The group was stored under lab.test/Users. That column describes the group location.</summary>
-
 ![The group was stored under lab.test/Users. That column describes the group location.](evidence/02-domain-join/02-primary-group.webp)
 
-</details>
+*The group was stored under lab.test/Users. That column describes the group location.*
 
 3. Close the properties window. Right-click **FS01 > Move** and select **Servers** under `lab.test`. If reproducing this in an empty domain, first create the Servers OU at the domain root.
 4. In PowerShell on DC01, retrieve the computer with the additional attributes needed for this comparison.
@@ -166,12 +145,9 @@ Get-ADComputer FS01 -Properties PrimaryGroupID, PasswordLastSet |
                   PrimaryGroupID, PasswordLastSet, Enabled
 ```
 
-<details>
-<summary>The enabled FS01 object was in OU=Servers with primary group ID 515 and a domain SID ending in 1114.</summary>
-
 ![The enabled FS01 object was in OU=Servers with primary group ID 515 and a domain SID ending in 1114.](evidence/02-domain-join/03-servers-ou.png)
 
-</details>
+*The enabled FS01 object was in OU=Servers with primary group ID 515 and a domain SID ending in 1114.*
 
 | Property | My result |
 | --- | --- |
@@ -191,22 +167,16 @@ The distinguished name tells me where the object lives. Its GUID identifies the 
 1. Run `diskmgmt.msc`. Identify the new empty disk by size and state. In my VM it was **Disk 1, 40 GB, Unknown, Not Initialized**. Disk 0 already contained Windows and its boot and recovery partitions.
 2. Select only the new disk in **Initialize Disk**, choose **GPT** and click **OK**. Stop if the disk contains data you need or the identity is uncertain.
 
-<details>
-<summary>The initialisation prompt had only the new 40 GB Disk 1 selected. Its space was unallocated.</summary>
-
 ![The initialisation prompt had only the new 40 GB Disk 1 selected. Its space was unallocated.](evidence/03-storage-and-folder/01-initialize-disk.webp)
 
-</details>
+*The initialisation prompt had only the new 40 GB Disk 1 selected. Its space was unallocated.*
 
 3. Right-click its unallocated area and choose **New Simple Volume**. Use the available size, assign **E**, select **NTFS**, keep the default allocation unit size, enter **Data** and select quick format for the empty lab disk.
 4. Finish the wizard. Initialisation created the partition table, volume creation allocated space and formatting created the file system. The drive letter gave me a path in Explorer.
 
-<details>
-<summary>Disk 1 now hosted Data (E:), a healthy 39.98 GB NTFS volume. Windows remained on Disk 0.</summary>
-
 ![Disk 1 now hosted Data (E:), a healthy 39.98 GB NTFS volume. Windows remained on Disk 0.](evidence/03-storage-and-folder/03-data-volume.webp)
 
-</details>
+*Disk 1 now hosted Data (E:), a healthy 39.98 GB NTFS volume. Windows remained on Disk 0.*
 
 A separate virtual disk helps isolate volume capacity. Both virtual disks may still consume space on the same host drive. I would need separate backups to recover from loss of the VM.
 
@@ -223,32 +193,23 @@ The later read test shows a full stop at the end of the line. I used the same fi
 
 On FS01 I opened **Finance > Properties > Security > Advanced** before adding any groups. The owner was `FS01\Administrators`. The button said **Disable inheritance**, so inheritance was active.
 
-<details>
-<summary>Two Users entries, SYSTEM, CREATOR OWNER and two Administrators entries appeared on the new folder.</summary>
-
 ![Two Users entries, SYSTEM, CREATOR OWNER and two Administrators entries appeared on the new folder.](evidence/03-storage-and-folder/02-original-acl.webp)
 
-</details>
+*Two Users entries, SYSTEM, CREATOR OWNER and two Administrators entries appeared on the new folder.*
 
 I followed the entries back to `E:\` through Shares. To understand who could use the Users entries, I opened `lusrmgr.msc` on FS01 and selected **Groups > Users**.
 
-<details>
-<summary>The local Users group included Domain Users and two Windows special identities.</summary>
-
 ![The local Users group included Domain Users and two Windows special identities.](evidence/04-local-groups-and-rights/01-users-properties.webp)
 
-</details>
+*The local Users group included Domain Users and two Windows special identities.*
 
 ```powershell
 Get-LocalGroupMember -Group "Users"
 ```
 
-<details>
-<summary>PowerShell identified LAB\Domain Users as an Active Directory group.</summary>
-
 ![PowerShell identified LAB\Domain Users as an Active Directory group.](evidence/04-local-groups-and-rights/02-users-sources.png)
 
-</details>
+*PowerShell identified LAB\Domain Users as an Active Directory group.*
 
 I compared the following output on FS01 and CLIENT01. I used the local administrator on each so I could see exactly which computer's groups I was inspecting.
 
@@ -259,35 +220,23 @@ Get-LocalGroupMember -Group "Users"
 Get-LocalGroupMember -Group "Administrators"
 ```
 
-<details>
-<summary>FS01 had its built-in Administrator and LAB\Domain Admins in Administrators.</summary>
-
 ![FS01 had its built-in Administrator and LAB\Domain Admins in Administrators.](evidence/04-local-groups-and-rights/03-fs01-groups.webp)
 
-</details>
-
-<details>
-<summary>CLIENT01 also had its separate LocalAdmin account. Its Users group showed the same three direct members.</summary>
+*FS01 had its built-in Administrator and LAB\Domain Admins in Administrators.*
 
 ![CLIENT01 also had its separate LocalAdmin account. Its Users group showed the same three direct members.](evidence/04-local-groups-and-rights/04-client01-groups.webp)
 
-</details>
+*CLIENT01 also had its separate LocalAdmin account. Its Users group showed the same three direct members.*
 
 Back in **Advanced Security Settings**, I selected the **Users** row labelled **Special**, opened **View** and switched between the basic and advanced views.
 
-<details>
-<summary>The basic view grouped the entry under Special permissions and limited its scope to folders.</summary>
-
 ![The basic view grouped the entry under Special permissions and limited its scope to folders.](evidence/04-local-groups-and-rights/06-basic-rights.webp)
 
-</details>
-
-<details>
-<summary>The advanced view revealed Create files and Create folders. The scope excluded files.</summary>
+*The basic view grouped the entry under Special permissions and limited its scope to folders.*
 
 ![The advanced view revealed Create files and Create folders. The scope excluded files.](evidence/04-local-groups-and-rights/05-advanced-rights.webp)
 
-</details>
+*The advanced view revealed Create files and Create folders. The scope excluded files.*
 
 This explained how an employee could create a folder without getting write access to an existing document. I decided to change the Finance folder's rules and leave the computer-wide membership alone. The [full investigation](permissions-and-inheritance.md) explains the implications for new files and their owners.
 
@@ -296,19 +245,13 @@ This explained how an employee could create a folder without getting write acces
 1. On `E:\Shares\Finance` open **Properties > Security > Advanced > Disable inheritance**.
 2. Choose **Convert inherited permissions into explicit permissions on this object**. Removing everything inherited would also remove the inherited SYSTEM grant.
 
-<details>
-<summary>The prompt offered a choice between retaining explicit copies and discarding inherited entries.</summary>
-
 ![The prompt offered a choice between retaining explicit copies and discarding inherited entries.](evidence/05-ntfs-permissions/01-block-inheritance.webp)
 
-</details>
-
-<details>
-<summary>After conversion every row showed None under Inherited from and the button changed to Enable inheritance.</summary>
+*The prompt offered a choice between retaining explicit copies and discarding inherited entries.*
 
 ![After conversion every row showed None under Inherited from and the button changed to Enable inheritance.](evidence/05-ntfs-permissions/02-converted-acl.webp)
 
-</details>
+*After conversion every row showed None under Inherited from and the button changed to Enable inheritance.*
 
 3. Keep **Administrators** and **SYSTEM** with Full control on **This folder, subfolders and files**.
 4. Remove the `FS01\Users` entries for **Read & execute** and **Special**. Remove the **CREATOR OWNER** entry that would give Full control on child objects.
@@ -316,12 +259,9 @@ This explained how an employee could create a folder without getting write acces
 6. Choose **Allow**, **This folder, subfolders and files**, then **Modify**. Confirm and repeat for `DL-Finance-Read` with **Read & execute**.
 7. Keep **Replace all child object permission entries…** clear. I wanted inheriting children to receive the new rules without forcing a reset of separately configured child permissions. Apply and close.
 
-<details>
-<summary>The four final Allow entries covered the folder, subfolders and files. Only the two administrative identities had Full control.</summary>
-
 ![The four final Allow entries covered the folder, subfolders and files. Only the two administrative identities had Full control.](evidence/05-ntfs-permissions/03-finance-acl.png)
 
-</details>
+*The four final Allow entries covered the folder, subfolders and files. Only the two administrative identities had Full control.*
 
 I had now defined local file-system rights. A client still needed an SMB share named Finance to use `\\FS01\Finance`.
 
@@ -338,26 +278,17 @@ I had now defined local file-system rights. A client still needed an SMB share n
 | `LAB\DL-Finance-Modify` | No | Yes | Yes |
 | `FS01\Administrators` | Yes | Yes | Yes |
 
-<details>
-<summary>Only Read was selected for the HR access group.</summary>
-
 ![Only Read was selected for the HR access group.](evidence/06-smb-share/01-share-read.webp)
 
-</details>
-
-<details>
-<summary>Change and Read were selected for the Finance editing group.</summary>
+*Only Read was selected for the HR access group.*
 
 ![Change and Read were selected for the Finance editing group.](evidence/06-smb-share/02-share-change.webp)
 
-</details>
-
-<details>
-<summary>Administrators had Full Control on the share.</summary>
+*Change and Read were selected for the Finance editing group.*
 
 ![Administrators had Full Control on the share.](evidence/06-smb-share/03-share-admin.webp)
 
-</details>
+*Administrators had Full Control on the share.*
 
 5. Confirm the permission dialog and the sharing settings, then close Properties. Keep the tests on the domain network. If the share cannot be reached at all, check name resolution and the inbound File and Printer Sharing (SMB-In) rule for the active domain profile before changing access rights.
 
@@ -365,12 +296,9 @@ I had now defined local file-system rights. A client still needed an SMB share n
 
 The following account view records the directory state before the transfer. I use it here to identify the test accounts. OU placement alone cannot establish their group memberships.
 
-<details>
-<summary>John, Smith and Keith were enabled in Finance, HR and IT Support respectively.</summary>
-
 ![John, Smith and Keith were enabled in Finance, HR and IT Support respectively.](evidence/07-client-tests/04-test-accounts.png)
 
-</details>
+*John, Smith and Keith were enabled in Finance, HR and IT Support respectively.*
 
 For a fresh reproduction, open **Active Directory Users and Computers** on DC01. In each global group's **Members** tab, confirm the intended employee. In each domain local group's **Members** tab, look for the matching global group. The starting assignments are John in `GG-Finance` inside `DL-Finance-Modify`, Smith in `GG-HR` inside `DL-Finance-Read` and Keith in `GG-IT-Support` outside both Finance groups.
 
@@ -382,26 +310,17 @@ I used CLIENT01 for access tests. Sign out fully between accounts and sign in wi
 2. Create `John-Test.txt` in the same folder and save text. Reopen it and save a change.
 3. Open the existing test document. Make a small edit such as adding a final full stop, save and close it. Compare **Properties > Details** on both files.
 
-<details>
-<summary>Explorer showed the Finance share on FS01 and the original 44-byte document.</summary>
-
 ![Explorer showed the Finance share on FS01 and the original 44-byte document.](evidence/07-client-tests/01-browse-finance.webp)
 
-</details>
-
-<details>
-<summary>John-Test.txt showed LAB\john as owner with creation at 14:35 and modification at 14:36.</summary>
+*Explorer showed the Finance share on FS01 and the original 44-byte document.*
 
 ![John-Test.txt showed LAB\john as owner with creation at 14:35 and modification at 14:36.](evidence/07-client-tests/03-john-file.webp)
 
-</details>
-
-<details>
-<summary>Finance-Test.txt retained Administrators as owner and showed 45 bytes at 14:37.</summary>
+*John-Test.txt showed LAB\john as owner with creation at 14:35 and modification at 14:36.*
 
 ![Finance-Test.txt retained Administrators as owner and showed 45 bytes at 14:37.](evidence/07-client-tests/02-existing-file.webp)
 
-</details>
+*Finance-Test.txt retained Administrators as owner and showed 45 bytes at 14:37.*
 
 The captures place the new file before the final saved edit of the original. The size change and the two owners document different aspects of the test. The properties are not an audit trail. I did not use deletion as a recorded success criterion.
 
@@ -416,12 +335,9 @@ Get-Content ./Finance-Test.txt
 Add-Content ./Finance-Test.txt -Value "Smith update file from Finance folder"
 ```
 
-<details>
-<summary>CLIENT01 showed lab\smith. Get-Content returned the line and Add-Content returned PermissionDenied.</summary>
-
 ![CLIENT01 showed lab\smith. Get-Content returned the line and Add-Content returned PermissionDenied.](evidence/07-client-tests/05-smith-read-only.webp)
 
-</details>
+*CLIENT01 showed lab\smith. Get-Content returned the line and Add-Content returned PermissionDenied.*
 
 `Get-Content` displayed `Finance Department - Shared File Access Test.` The append request failed with `UnauthorizedAccessException`. Smith had enough access to open this document. The failed append demonstrated the write boundary on the same file.
 
@@ -429,12 +345,9 @@ Add-Content ./Finance-Test.txt -Value "Smith update file from Finance folder"
 
 Sign out and sign in as `LAB\Keith`. Enter `\\FS01\Finance` directly in Explorer. An ordinary IT Support account has no automatic business requirement to read Finance files.
 
-<details>
-<summary>Windows refused access to the Finance share at the point of opening it.</summary>
-
 ![Windows refused access to the Finance share at the point of opening it.](evidence/07-client-tests/06-permission-denied.webp)
 
-</details>
+*Windows refused access to the Finance share at the point of opening it.*
 
 The error belongs to the Keith test sequence. The dialog omits the username and does not isolate SMB from NTFS. For a future support record I would capture the identity alongside the refusal.
 
@@ -454,12 +367,9 @@ Get-Content "\\FS01\Finance\Finance-Test.txt"
 Add-Content "\\FS01\Finance\Finance-Test.txt" -Value "John after transfer to HR"
 ```
 
-<details>
-<summary>The current user was lab\john. GG-HR and DL-Finance-Read were enabled. The read succeeded and the append was denied.</summary>
-
 ![The current user was lab\john. GG-HR and DL-Finance-Read were enabled. The read succeeded and the append was denied.](evidence/08-employee-transfer/01-john-hr-session.webp)
 
-</details>
+*The current user was lab\john. GG-HR and DL-Finance-Read were enabled. The read succeeded and the append was denied.*
 
 The filter uses the naming convention in this lab. It hides unrelated groups. It gave me a quick way to compare the expected role with the current token. The file operations then tested the result over SMB.
 

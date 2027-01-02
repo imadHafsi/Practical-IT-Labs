@@ -10,12 +10,9 @@ I investigated the **NTFS permissions before publication**. At that stage there 
 
 In **Properties > Security > Advanced**, I read across each row. An access control entry (ACE) identifies a principal, the rights allowed or denied, and the objects to which the rule applies. Together, the access entries form the discretionary access control list (DACL).
 
-<details>
-<summary>The original owner was FS01\Administrators. Five of the six entries showed the data volume as their source.</summary>
-
 ![The original owner was FS01\Administrators. Five of the six entries showed the data volume as their source.](evidence/03-storage-and-folder/02-original-acl.webp)
 
-</details>
+*The original owner was FS01\Administrators. Five of the six entries showed the data volume as their source.*
 
 | Principal | Allow | Inherited from | Applies to |
 | --- | --- | --- | --- |
@@ -34,19 +31,13 @@ Why did the source column say `E:\` when the parent was `E:\Shares`? Shares pass
 
 I opened **Local Users and Groups > Groups > Users** on FS01. I had associated the word *local* with the accounts inside the group. In practice, it tells me where the group is managed. Its members can include identities from the domain.
 
-<details>
-<summary>The only directly listed LAB group was Domain Users. The other entries were Windows special identities.</summary>
-
 ![The only directly listed LAB group was Domain Users. The other entries were Windows special identities.](evidence/04-local-groups-and-rights/01-users-properties.webp)
 
-</details>
-
-<details>
-<summary>Get-LocalGroupMember showed ActiveDirectory for Domain Users and Unknown for both special identities.</summary>
+*The only directly listed LAB group was Domain Users. The other entries were Windows special identities.*
 
 ![Get-LocalGroupMember showed ActiveDirectory for Domain Users and Unknown for both special identities.](evidence/04-local-groups-and-rights/02-users-sources.png)
 
-</details>
+*Get-LocalGroupMember showed ActiveDirectory for Domain Users and Unknown for both special identities.*
 
 | Direct member | Why it mattered |
 | --- | --- |
@@ -62,19 +53,13 @@ The default member-computer join places Domain Users in local Users and Domain A
 
 I checked the same two local groups on both computers.
 
-<details>
-<summary>On FS01 the Administrators group contained the local Administrator and LAB\Domain Admins.</summary>
-
 ![On FS01 the Administrators group contained the local Administrator and LAB\Domain Admins.](evidence/04-local-groups-and-rights/03-fs01-groups.webp)
 
-</details>
-
-<details>
-<summary>CLIENT01 had the same domain mappings plus CLIENT01\LocalAdmin in its own Administrators group.</summary>
+*On FS01 the Administrators group contained the local Administrator and LAB\Domain Admins.*
 
 ![CLIENT01 had the same domain mappings plus CLIENT01\LocalAdmin in its own Administrators group.](evidence/04-local-groups-and-rights/04-client01-groups.webp)
 
-</details>
+*CLIENT01 had the same domain mappings plus CLIENT01\LocalAdmin in its own Administrators group.*
 
 The comparison let me reason about three changes without making any of them.
 
@@ -90,19 +75,13 @@ To manage the server-wide membership, an administrator could open `lusrmgr.msc` 
 
 I opened the second Users entry. The basic view gave me a label. The advanced view showed the two checked rights and, crucially, the scope **This folder and subfolders**.
 
-<details>
-<summary>The basic view did not identify which individual rights made up Special permissions.</summary>
-
 ![The basic view did not identify which individual rights made up Special permissions.](evidence/04-local-groups-and-rights/06-basic-rights.webp)
 
-</details>
-
-<details>
-<summary>The two selected rights applied to directories, excluding individual files.</summary>
+*The basic view did not identify which individual rights made up Special permissions.*
 
 ![The two selected rights applied to directories, excluding individual files.](evidence/04-local-groups-and-rights/05-advanced-rights.webp)
 
-</details>
+*The two selected rights applied to directories, excluding individual files.*
 
 | Label in Windows | Meaning on a folder | Meaning on a file |
 | --- | --- | --- |
@@ -121,12 +100,9 @@ I could see that distinction later in the share. The test document owned by Admi
 
 ## Choosing what to keep when blocking inheritance
 
-<details>
-<summary>I could copy the inherited entries or remove them together.</summary>
-
 ![I could copy the inherited entries or remove them together.](evidence/05-ntfs-permissions/01-block-inheritance.webp)
 
-</details>
+*I could copy the inherited entries or remove them together.*
 
 | Choice | Immediate effect on my original list | Future inheritance from Shares |
 | --- | --- | --- |
@@ -135,21 +111,15 @@ I could see that distinction later in the share. The test document owned by Admi
 
 I chose **Convert** because I wanted to edit from a working baseline. On this all-Allow list, converting alone gave me no reason to expect John's practical access to change. The display went from six entries to five with one Administrators row covering the folder and descendants. I checked the scope because the number of rows alone could not tell me whether child objects were covered.
 
-<details>
-<summary>The converted list still included both Users grants. Every source was None.</summary>
-
 ![The converted list still included both Users grants. Every source was None.](evidence/05-ntfs-permissions/02-converted-acl.webp)
 
-</details>
+*The converted list still included both Users grants. Every source was None.*
 
 Blocking inheritance **into** Finance left the parent Shares unchanged. Finance could still pass its own inheritable rules **down** to files and folders. A child with blocked inheritance or separate explicit grants deserves its own inspection if it behaves differently. I did not force a replacement of every child ACL.
 
-<details>
-<summary>I retained SYSTEM and Administrators and attached the two resource groups to Finance.</summary>
-
 ![I retained SYSTEM and Administrators and attached the two resource groups to Finance.](evidence/05-ntfs-permissions/03-finance-acl.png)
 
-</details>
+*I retained SYSTEM and Administrators and attached the two resource groups to Finance.*
 
 ## Combining permissions at the right level
 

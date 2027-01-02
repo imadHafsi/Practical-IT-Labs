@@ -28,12 +28,9 @@ whoami /groups
 
 The first command checked the name. The second let me match the SID against the account I had inspected on DC01. The third showed the groups in the current process token. I looked for the two SID endings I had recorded earlier, 1109 and 1113.
 
-<details>
-<summary>Evidence 19 · The existing session belongs to lab\john, RID 1107. Neither Finance SID appears.</summary>
-
 ![Old session](evidence/05-access-tokens/19-old-session.webp)
 
-</details>
+*Evidence 19 · The existing session belongs to lab\john, RID 1107. Neither Finance SID appears.*
 
 The directory already contained both membership links. I saved this result before ending the session because signing out would remove my opportunity to inspect that token.
 
@@ -41,12 +38,9 @@ The directory already contained both membership links. I saved this result befor
 
 I saved my work, selected **Start → account menu → Sign out**, signed back in as `LAB\john` with DC01 online and repeated the three commands.
 
-<details>
-<summary>Evidence 20 · The same user SID now appears with GG-Finance and DL-Finance-Modify enabled in the group list.</summary>
-
 ![Fresh session](evidence/05-access-tokens/20-fresh-session.webp)
 
-</details>
+*Evidence 20 · The same user SID now appears with GG-Finance and DL-Finance-Modify enabled in the group list.*
 
 | Entry | What I learned from this session |
 |---|---|
@@ -70,12 +64,9 @@ Get-ADUser -Identity john -Properties MemberOf,PrimaryGroupID |
 Get-ADGroupMember -Identity "DL-Finance-Modify" -Recursive
 ```
 
-<details>
-<summary>Evidence 21 · The direct list is empty, the primary group is still 513 and the recursive check no longer lists John.</summary>
-
 ![Directory after removal](evidence/05-access-tokens/21-directory-after-removal.webp)
 
-</details>
+*Evidence 21 · The direct list is empty, the primary group is still 513 and the recursive check no longer lists John.*
 
 The first query checked the link I had edited. The second checked whether John was still reachable through the destination group. In a larger directory, another nested group or a direct assignment could leave a second path intact. An empty recursive result by itself cannot tell me whether an empty subgroup remains attached.
 
@@ -89,12 +80,9 @@ gpupdate /force
 whoami /groups
 ```
 
-<details>
-<summary>Evidence 22 · Both Computer Policy and User Policy completed successfully. The two Finance entries are present above and below the update.</summary>
-
 ![Policy refresh](evidence/05-access-tokens/22-policy-refresh.webp)
 
-</details>
+*Evidence 22 · Both Computer Policy and User Policy completed successfully. The two Finance entries are present above and below the update.*
 
 The first listing still contained both SIDs. I forced Group Policy processing to check whether it would also refresh the local token. The success messages covered policy processing. The second listing showed that the two entries remained enabled.
 
@@ -104,12 +92,9 @@ I would not diagnose a replication failure from this comparison. DC01 showed the
 
 I signed out of CLIENT01, signed in again with DC01 available and ran `whoami`, `whoami /user` and `whoami /groups`.
 
-<details>
-<summary>Evidence 23 · John still has RID 1107. Both 1109 and 1113 have disappeared from the new group list.</summary>
-
 ![New session after removal](evidence/05-access-tokens/23-new-session-after-removal.webp)
 
-</details>
+*Evidence 23 · John still has RID 1107. Both 1109 and 1113 have disappeared from the new group list.*
 
 This completed the comparison in both directions. The desktop token had retained the earlier state after addition and again after removal. Each fresh sign-in reflected the new state.
 
@@ -127,12 +112,9 @@ I opened **Event Viewer → Windows Logs → Security → Filter Current Log** a
 4727,4728,4729,4731,4732
 ```
 
-<details>
-<summary>Evidence 24 · The filter matched 56 of 36,263 records. The latest visible row is the removal at 13:48:52.</summary>
-
 ![Filtered log](evidence/06-audit-and-restoration/24-filtered-log.webp)
 
-</details>
+*Evidence 24 · The filter matched 56 of 36,263 records. The latest visible row is the removal at 13:48:52.*
 
 I did not treat 56 as a count of lab actions. The filter included earlier activity with the same IDs. The list also did not show the later addition. I used individual **General** pages to establish which operations involved my groups. If the view is stale, refresh it with **F5** and check the time range.
 
@@ -149,55 +131,37 @@ I read **Subject** as the account performing the operation, **Member** as the ob
 
 ### What established the original relationship?
 
-<details>
-<summary>Evidence 25 · New Group identifies GG-Finance. The time matches WhenCreated exactly.</summary>
-
 ![Event 4727](evidence/06-audit-and-restoration/25-event-4727.webp)
 
-</details>
-
-<details>
-<summary>Evidence 26 · The member DN places John under Employees/Finance. Group identifies GG-Finance at 12:26:04.</summary>
+*Evidence 25 · New Group identifies GG-Finance. The time matches WhenCreated exactly.*
 
 ![Event 4728 first](evidence/06-audit-and-restoration/26-event-4728-first.webp)
 
-</details>
+*Evidence 26 · The member DN places John under Employees/Finance. Group identifies GG-Finance at 12:26:04.*
 
 The second time matches the earlier `WhenChanged` capture. That field may change again. The event preserves the operation and actor while the record remains in the log.
 
 ### Why did nesting produce a local group event?
 
-<details>
-<summary>Evidence 27 · The new security-enabled local group on DC01 is LAB\DL-Finance-Modify.</summary>
-
 ![Event 4731](evidence/06-audit-and-restoration/27-event-4731.webp)
 
-</details>
-
-<details>
-<summary>Evidence 28 · The member is GG-Finance under Groups. The destination is DL-Finance-Modify.</summary>
+*Evidence 27 · The new security-enabled local group on DC01 is LAB\DL-Finance-Modify.*
 
 ![Event 4732](evidence/06-audit-and-restoration/28-event-4732.webp)
 
-</details>
+*Evidence 28 · The member is GG-Finance under Groups. The destination is DL-Finance-Modify.*
 
 The destination determines the event family. Here the member was itself a Global group. The directory inventory confirms the destination was Domain Local. On a workstation the same event ID could describe a machine-local group. The server and group identity matter.
 
 ### Which addition restored John?
 
-<details>
-<summary>Evidence 29 · The 13:48:52 record names John as the removed member and GG-Finance as the changed group.</summary>
-
 ![Event 4729](evidence/06-audit-and-restoration/29-event-4729.webp)
 
-</details>
-
-<details>
-<summary>Evidence 30 · The 13:59:12 record names the same member and destination after the removal.</summary>
+*Evidence 29 · The 13:48:52 record names John as the removed member and GG-Finance as the changed group.*
 
 ![Event 4728 restored](evidence/06-audit-and-restoration/30-event-4728-restored.webp)
 
-</details>
+*Evidence 30 · The 13:59:12 record names the same member and destination after the removal.*
 
 The gap was 10 minutes and 20 seconds. The loss of an indirect path did not require a separate removal from DL-Finance-Modify. I would expect 4733 for a direct removal from that destination. My filter excluded 4733, so this view cannot prove its absence. Refreshing policy or signing in does not add a directory member.
 
@@ -209,12 +173,9 @@ I finished on DC01 with the same recursive lookup used after removal.
 Get-ADGroupMember -Identity "DL-Finance-Modify" -Recursive
 ```
 
-<details>
-<summary>Evidence 31 · John reappears as a user in Employees/Finance, with RID 1107 and the original GUID.</summary>
-
 ![Restored recursive](evidence/06-audit-and-restoration/31-restored-recursive.png)
 
-</details>
+*Evidence 31 · John reappears as a user in Employees/Finance, with RID 1107 and the original GUID.*
 
 The result included `c72839d1-56c7-4a5b-9d1f-7edf306223a5`. The event explained which direct link was restored. The query confirmed that the path reached the same account again. The last client capture predates restoration. I left the final client token and actual file access for the next lab.
 

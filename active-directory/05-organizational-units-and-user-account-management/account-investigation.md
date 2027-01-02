@@ -16,12 +16,9 @@ For a repeat test, check **Advanced Audit Policy Configuration → Audit Policie
 
 I opened **Finance → John → Properties → Account** on DC01. The sign-in names were `john@lab.test` and `LAB\john`. **Account expires** was set to **Never**. The date alongside the inactive option was not an expiration date in force.
 
-<details>
-<summary>Evidence 17 · Never is selected and the displayed date field is inactive.</summary>
-
 ![Account options](evidence/04-disable-enable/17-account-options.webp)
 
-</details>
+*Evidence 17 · Never is selected and the displayed date field is inactive.*
 
 The Account tab also offers **Logon Hours** and **Log On To**. I would check those if a failure followed a time or device pattern. I left them alone here. I wanted to change just one condition.
 
@@ -32,12 +29,9 @@ Get-ADUser -Identity john -Properties LockedOut,AccountExpirationDate,PasswordLa
     Format-List Name,Enabled,LockedOut,AccountExpirationDate,SID,PasswordLastSet,whenChanged
 ```
 
-<details>
-<summary>Evidence 19 · Enabled is False and LockedOut is False on the controller.</summary>
-
 ![Disabled state](evidence/04-disable-enable/19-disabled-state.png)
 
-</details>
+*Evidence 19 · Enabled is False and LockedOut is False on the controller.*
 
 I used `-Identity` to avoid confusing John with another display name. I requested both lockout and expiration because an account can be enabled and still fail either check. I kept the SID and password timestamp for the recovery comparison. The change time helped me locate the corresponding event. It does not describe the operation by itself.
 
@@ -53,12 +47,9 @@ whoami /user
 Get-Content (Join-Path ([Environment]::GetFolderPath('Desktop')) 'John-Domain-Logon-Test.txt')
 ```
 
-<details>
-<summary>Evidence 18 · The existing process shows John's SID and the saved line.</summary>
-
 ![Active session](evidence/04-disable-enable/18-active-session.webp)
 
-</details>
+*Evidence 18 · The existing process shows John's SID and the saved line.*
 
 `Get-Content` returned the line I had saved.
 
@@ -76,28 +67,19 @@ I chose **Sign out** on CLIENT01, kept DC01 online and tried `LAB\john` with the
 
 > Your account has been disabled. Please see your system administrator.
 
-<details>
-<summary>Evidence 20 · Windows gives the disabled-account message during a fresh sign-in.</summary>
-
 ![Sign in rejected](evidence/04-disable-enable/20-sign-in-rejected.webp)
 
-</details>
+*Evidence 20 · Windows gives the disabled-account message during a fresh sign-in.*
 
 I opened **Event Viewer → Windows Logs → Security → Filter Current Log**. On DC01 I filtered for `4725`. On CLIENT01 I used the local administrator to inspect `4625`. I entered the ID in **All Event IDs**, confirmed the filter and opened the matching row on the General tab. I checked **Computer**, the account fields and the time before interpreting the status. A filter only narrows the displayed records. It cannot recover an event that was never audited.
 
-<details>
-<summary>Evidence 21 · The Subject disabled the Target Account on DC01.</summary>
-
 ![Event 4725](evidence/04-disable-enable/21-event-4725.webp)
 
-</details>
-
-<details>
-<summary>Evidence 22 · Type 2 and the disabled substatus explain the workstation rejection.</summary>
+*Evidence 21 · The Subject disabled the Target Account on DC01.*
 
 ![Event 4625](evidence/04-disable-enable/22-event-4625.webp)
 
-</details>
+*Evidence 22 · Type 2 and the disabled substatus explain the workstation rejection.*
 
 | Time | Where I looked | What the record established |
 |---|---|---|
@@ -116,26 +98,17 @@ The failed record showed `CLIENT01$` in Subject, workstation CLIENT01 and loopba
 
 On DC01 I used **John → Enable Account**, checked Enabled, LockedOut, SID, PasswordLastSet and whenChanged again and filtered Security for `4722,4725`. I signed out of LocalAdmin on CLIENT01, signed in as John and repeated the file check.
 
-<details>
-<summary>Evidence 23 · Enabled returns to True with the same SID and password timestamp.</summary>
-
 ![Enabled state](evidence/04-disable-enable/23-enabled-state.png)
 
-</details>
-
-<details>
-<summary>Evidence 24 · The administrator enabled John at 12:38:31.</summary>
+*Evidence 23 · Enabled returns to True with the same SID and password timestamp.*
 
 ![Event 4722](evidence/04-disable-enable/24-event-4722.webp)
 
-</details>
-
-<details>
-<summary>Evidence 25 · The later John session can read the previously saved line.</summary>
+*Evidence 24 · The administrator enabled John at 12:38:31.*
 
 ![Restored file](evidence/04-disable-enable/25-restored-file.webp)
 
-</details>
+*Evidence 25 · The later John session can read the previously saved line.*
 
 Event 4722 recorded `LAB\Administrator` enabling John at 12:38:31. Both administrative events showed logon ID `0x668EB` on DC01. The SID and password timestamp matched the earlier values. John could read the text saved during the disabled period. I did not reset his password.
 
@@ -153,19 +126,13 @@ Get-ADUser -Identity john -Properties LockedOut,badPwdCount,LastBadPasswordAttem
     Format-List Name,Enabled,LockedOut,badPwdCount,LastBadPasswordAttempt,AccountLockoutTime
 ```
 
-<details>
-<summary>Evidence 26 · Both intervals are ten minutes while the threshold is zero.</summary>
-
 ![Default policy](evidence/05-policy/26-default-policy.png)
 
-</details>
-
-<details>
-<summary>Evidence 27 · The counter is zero even though a previous failure has a timestamp.</summary>
+*Evidence 26 · Both intervals are ten minutes while the threshold is zero.*
 
 ![John counter](evidence/05-policy/27-john-counter.webp)
 
-</details>
+*Evidence 27 · The counter is zero even though a previous failure has a timestamp.*
 
 The default threshold was **0**, so the two ten-minute settings did not trigger a lockout. John had no fine-grained policy returned. His current counter was also zero, but his last recorded bad password was at 11:30:28. The later disabled-account rejection at 12:20:27 had not replaced it.
 
@@ -188,35 +155,23 @@ In ADUC I used **Employees → IT Support → New → User** for **Lockout Test*
 
 In Active Directory Administrative Center (`dsac.exe`) I opened **lab (local) → System → Password Settings Container**. It was empty.
 
-<details>
-<summary>Evidence 29 · The temporary account appears in IT Support.</summary>
-
 ![Test user](evidence/05-policy/29-test-user.webp)
 
-</details>
-
-<details>
-<summary>Evidence 28 · ADAC lists no password settings objects at the start.</summary>
+*Evidence 29 · The temporary account appears in IT Support.*
 
 ![Empty policy container](evidence/05-policy/28-empty-policy-container.webp)
 
-</details>
+*Evidence 28 · ADAC lists no password settings objects at the start.*
 
 In the Tasks pane under Password Settings Container I selected **New → Password Settings**, entered `PSO-Lockout-Lab` and assigned it directly to **Lockout Test** using **Add → Check Names**. The first capture shows the form before assignment. The next shows the selected user. I left **Protect from accidental deletion** selected and entered `Temporary account lockout policy for Active Directory lab testing.` in Description. I checked the name under **Directly Applies To** before saving. Precedence orders competing policies. In this directory I had only one PSO.
 
-<details>
-<summary>Evidence 30 · The initial policy form has a threshold of three and no assigned user.</summary>
-
 ![Policy form](evidence/05-policy/30-policy-form.webp)
 
-</details>
-
-<details>
-<summary>Evidence 31 · Directly Applies To contains only Lockout Test.</summary>
+*Evidence 30 · The initial policy form has a threshold of three and no assigned user.*
 
 ![Direct assignment](evidence/05-policy/31-direct-assignment.webp)
 
-</details>
+*Evidence 31 · Directly Applies To contains only Lockout Test.*
 
 | Field | My temporary lab setting |
 |---|---|
@@ -236,12 +191,9 @@ Get-ADDefaultDomainPasswordPolicy |
     Format-List LockoutThreshold,LockoutDuration,LockoutObservationWindow
 ```
 
-<details>
-<summary>Evidence 32 · The fine-grained policy is effective for LockoutTest while John returns no PSO.</summary>
-
 ![Effective policy](evidence/05-policy/32-effective-policy.png)
 
-</details>
+*Evidence 32 · The fine-grained policy is effective for LockoutTest while John returns no PSO.*
 
 Only the test user returned the new policy in this comparison. The domain default remained zero. Placing someone in IT Support would not by itself assign this policy.
 
@@ -256,26 +208,17 @@ Get-ADUser -Identity LockoutTest -Properties LockedOut,badPwdCount,LastBadPasswo
     Format-List Name,Enabled,LockedOut,badPwdCount,LastBadPasswordAttempt,AccountLockoutTime
 ```
 
-<details>
-<summary>Evidence 34 · The two samples show the transition from two to three counted failures.</summary>
-
 ![Counter comparison](evidence/06-lockout/34-counter-comparison.webp)
 
-</details>
-
-<details>
-<summary>Evidence 33 · The workstation reports a locked account.</summary>
+*Evidence 34 · The two samples show the transition from two to three counted failures.*
 
 ![Lockout message](evidence/06-lockout/33-lockout-message.webp)
 
-</details>
-
-<details>
-<summary>Evidence 35 · CLIENT01 appears as the caller while DC01 records the lockout.</summary>
+*Evidence 33 · The workstation reports a locked account.*
 
 ![Event 4740](evidence/06-lockout/35-event-4740.webp)
 
-</details>
+*Evidence 35 · CLIENT01 appears as the caller while DC01 records the lockout.*
 
 | Last bad password time | Counter | Enabled | LockedOut | Lockout time |
 |---|---:|---|---|---|
@@ -294,33 +237,21 @@ I would establish who owns the process before updating any stored credentials. I
 
 In ADUC I opened **Lockout Test → Properties → Account**, selected **Unlock account** and clicked **Apply**. I refreshed the Security log and repeated the user query. The checkbox shows the intended action. The subsequent event and query verify its effect. I then returned to CLIENT01 and used the test account's valid password.
 
-<details>
-<summary>Evidence 36 · The selected checkbox requests an unlock on the current controller.</summary>
-
 ![Unlock dialog](evidence/06-lockout/36-unlock-dialog.webp)
 
-</details>
-
-<details>
-<summary>Evidence 37 · The Subject identifies the administrator who unlocked LockoutTest.</summary>
+*Evidence 36 · The selected checkbox requests an unlock on the current controller.*
 
 ![Event 4767](evidence/06-lockout/37-event-4767.webp)
 
-</details>
-
-<details>
-<summary>Evidence 38 · The counter clears but the last failure time remains visible.</summary>
+*Evidence 37 · The Subject identifies the administrator who unlocked LockoutTest.*
 
 ![Unlocked state](evidence/06-lockout/38-unlocked-state.png)
 
-</details>
-
-<details>
-<summary>Evidence 39 · The account reaches Welcome after the unlock.</summary>
+*Evidence 38 · The counter clears but the last failure time remains visible.*
 
 ![Welcome](evidence/06-lockout/39-welcome.webp)
 
-</details>
+*Evidence 39 · The account reaches Welcome after the unlock.*
 
 Event 4767 identified `LAB\Administrator` at 14:18:48, just **2 minutes 17 seconds** after lockout. Without intervention, the 15-minute lockout would have ended at 14:31:31. The recorded operator and time confirmed a manual unlock. The counter returned to zero, `LockedOut` returned to False and the last bad password timestamp remained 14:16:31. The client reached **Welcome**. I have no desktop capture for this test account.
 
@@ -337,12 +268,9 @@ Get-ADDefaultDomainPasswordPolicy |
     Format-List LockoutThreshold,LockoutDuration,LockoutObservationWindow
 ```
 
-<details>
-<summary>Evidence 40 · The first two searches return nothing and the default policy remains unchanged.</summary>
-
 ![Cleanup](evidence/06-lockout/40-cleanup.png)
 
-</details>
+*Evidence 40 · The first two searches return nothing and the default policy remains unchanged.*
 
 The first two queries returned no matches. The default values were still 0, 10 minutes and 10 minutes. This verified directory cleanup. I did not check for removal of a local profile on CLIENT01.
 
